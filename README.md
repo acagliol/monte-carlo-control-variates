@@ -8,64 +8,64 @@ Check the course rules before publishing assignment work in a public repository.
 
 ## Overview
 
-The call depends on the underlying only through its value at maturity. With deterministic volatility, that terminal value is lognormal, and the price is the Black–Scholes call evaluated at the root-mean-square volatility over \([0,T]\).
+The call depends on the underlying only through its value at maturity. With deterministic volatility, that terminal value is lognormal, and the price is the Black–Scholes call evaluated at the root-mean-square volatility over $[0,T]$.
 
 A second call, on an auxiliary geometric Brownian motion with constant volatility and the same Brownian motion, has a known price. It is used as a control variate. It is not a hedge and it does not change the value of the target option.
 
 ## Mathematical model
 
-\[
-\frac{dS_t}{S_t}=(r-q)\,dt+\sigma(t)\,dW_t^Q,
-\]
+$$
+\frac{dS(t)}{S(t)}=(r-q)\,dt+\sigma(t)\,dW^Q(t),
+$$
 
-with \(\sigma(t)>0\) deterministic. The effective volatility used in the benchmark is
+with $\sigma(t)>0$ deterministic. The effective volatility used in the benchmark is
 
-\[
+$$
 \sigma_{\mathrm{eff}}=\sqrt{\frac{1}{T}\int_0^T\sigma^2(t)\,dt}.
-\]
+$$
 
-The benchmark is the Black–Scholes call with continuous dividend yield \(q\) and volatility \(\sigma_{\mathrm{eff}}\):
+The benchmark is the Black–Scholes call with continuous dividend yield $q$ and volatility $\sigma_{\mathrm{eff}}$:
 
-\[
-C_0=S_0e^{-qT}N(d_1)-Ke^{-rT}N(d_2),
-\]
+$$
+C(0)=S(0)e^{-qT}N(d_1)-Ke^{-rT}N(d_2),
+$$
 
-\[
-d_1=\frac{\ln(S_0/K)+(r-q+\sigma_{\mathrm{eff}}^2/2)T}{\sigma_{\mathrm{eff}}\sqrt{T}},\qquad
+$$
+d_1=\frac{\ln(S(0)/K)+(r-q+\sigma_{\mathrm{eff}}^2/2)T}{\sigma_{\mathrm{eff}}\sqrt{T}},\qquad
 d_2=d_1-\sigma_{\mathrm{eff}}\sqrt{T}.
-\]
+$$
 
 Preliminary parameter choices, not yet coded:
 
 | Parameter | Value |
 | --- | --- |
-| Initial price \(S_0\) | 100 |
-| Strike \(K\) | 100 |
-| Maturity \(T\) | 1 year |
-| Risk-free rate \(r\) | 0.03 |
-| Dividend yield \(q\) | 0.01 |
-| Paths \(N\) | 100,000 |
-| Time steps \(M\) | 252 |
+| Initial price $S(0)$ | 100 |
+| Strike $K$ | 100 |
+| Maturity $T$ | 1 year |
+| Risk-free rate $r$ | 0.03 |
+| Dividend yield $q$ | 0.01 |
+| Paths $N$ | 100,000 |
+| Time steps $M$ | 252 |
 
-The planned volatility is piecewise linear and increases from 15% to 35%. The knots are not fixed in code yet. The integral of \(\sigma^2\) on each linear piece should be computed in closed form so the benchmark does not add quadrature error.
+The planned volatility is piecewise linear and increases from 15% to 35%. The knots are not fixed in code yet. The integral of $\sigma^2$ on each linear piece should be computed in closed form so the benchmark does not add quadrature error.
 
 ## Pricing methods
 
-Both estimators use the discounted payoff \(e^{-rT}(S_T-K)^+\).
+Both estimators use the discounted payoff $e^{-rT}(S(T)-K)^+$.
 
 1. **Standard Monte Carlo.** Sample mean, standard error, 95% confidence interval, and absolute error against the Black–Scholes benchmark.
-2. **Control variate.** An auxiliary price \(\widetilde S\) has constant volatility \(\widetilde\sigma>0\) and is driven by the same Brownian increments as \(S\). Its discounted call payoff is \(Y\), with known mean \(\mathbb E[Y]\) from Black–Scholes. The estimator is
+2. **Control variate.** An auxiliary price $\widetilde{S}$ has constant volatility $\widetilde{\sigma}>0$ and is driven by the same Brownian increments as $S$. Its discounted call payoff is $Y$, with known mean $\mathbb{E}[Y]$ from Black–Scholes. The estimator is
 
-\[
-\bar X-\hat\beta\,(\bar Y-\mathbb E[Y]),\qquad
+$$
+\bar{X}-\hat{\beta}\bigl(\bar{Y}-\mathbb{E}[Y]\bigr),\qquad
 \beta^\star=\frac{\mathrm{Cov}(X,Y)}{\mathrm{Var}(Y)}.
-\]
+$$
 
-\(\beta^\star\) is the population coefficient. A finite sample only estimates it. The planned implementation estimates \(\hat\beta\) on an independent pilot sample, then prices on a fresh sample, so the pricing sample does not also choose the coefficient.
+$\beta^\star$ is the population coefficient. A finite sample only estimates it. The planned implementation estimates $\hat{\beta}$ on an independent pilot sample, then prices on a fresh sample, so the pricing sample does not also choose the coefficient.
 
-\(\widetilde\sigma\) changes how tightly \(Y\) tracks \(X\). The true target price stays the Black–Scholes price at \(\sigma_{\mathrm{eff}}\).
+$\widetilde{\sigma}$ changes how tightly $Y$ tracks $X$. The true target price stays the Black–Scholes price at $\sigma_{\mathrm{eff}}$.
 
-The time discretization of \(\sigma(t)\) introduces a bias. The number of paths controls the sampling error. Those two errors will be measured separately.
+The time discretization of $\sigma(t)$ introduces a bias. The number of paths controls the sampling error. Those two errors will be measured separately.
 
 Random numbers will use `numpy.random.default_rng` with fixed seeds.
 
@@ -76,8 +76,8 @@ Planned only. None of these have been executed in this repository.
 1. Convergence of both estimators as the number of paths increases.
 2. Standard errors, confidence intervals, and absolute pricing errors.
 3. Variance reduction of the control variate relative to plain Monte Carlo.
-4. Sensitivity to the auxiliary volatility \(\widetilde\sigma\).
-5. Sensitivity to the shape of \(\sigma(t)\).
+4. Sensitivity to the auxiliary volatility $\widetilde{\sigma}$.
+5. Sensitivity to the shape of $\sigma(t)$.
 
 ## Repository structure
 
@@ -121,7 +121,7 @@ There is no notebook in the workspace yet, so there is no launch command to docu
 | Piece | Status |
 | --- | --- |
 | Analytical benchmark | Not implemented |
-| Coupled simulation of \(S\) and \(\widetilde S\) | Not implemented |
+| Coupled simulation of $S$ and $\widetilde{S}$ | Not implemented |
 | Monte Carlo estimator | Not implemented |
 | Control-variate estimator | Not implemented |
 | Experiments and figures | Not run |
@@ -132,11 +132,11 @@ There is no notebook in the workspace yet, so there is no launch command to docu
 
 Work in this order. Each step should be explainable and testable before the next one starts.
 
-1. **Black–Scholes call and \(\sigma_{\mathrm{eff}}\).** Closed-form integral of a piecewise-linear \(\sigma^2\), then the dividend Black–Scholes formula. Check the constant-volatility case, where \(\sigma_{\mathrm{eff}}\) equals that constant.
-2. **Coupled discretization.** Log-Euler steps for \(S\) and \(\widetilde S\) that consume the same normal draws. Constant \(\sigma(t)\) must reproduce a geometric Brownian motion, including an exact match of the auxiliary law for every number of steps.
+1. **Black–Scholes call and $\sigma_{\mathrm{eff}}$.** Closed-form integral of a piecewise-linear $\sigma^2$, then the dividend Black–Scholes formula. Check the constant-volatility case, where $\sigma_{\mathrm{eff}}$ equals that constant.
+2. **Coupled discretization.** Log-Euler steps for $S$ and $\widetilde{S}$ that consume the same normal draws. Constant $\sigma(t)$ must reproduce a geometric Brownian motion, including an exact match of the auxiliary law for every number of steps.
 3. **Plain Monte Carlo.** Discounted sample mean, standard error, and 95% interval. On a flat volatility, the interval should cover the benchmark at a large path count.
-4. **Control variate.** Pilot estimate of \(\beta\), then an independent pricing sample. With \(\widetilde\sigma=\sigma\) and flat volatility, the control residuals should collapse.
-5. **Experiments.** Path convergence, time-step bias at a large path count, then the \(\widetilde\sigma\) and \(\sigma(t)\) comparisons. Report variance-reduction factors from standard errors, not from a single price difference.
+4. **Control variate.** Pilot estimate of $\beta$, then an independent pricing sample. With $\widetilde{\sigma}=\sigma$ and flat volatility, the control residuals should collapse.
+5. **Experiments.** Path convergence, time-step bias at a large path count, then the $\widetilde{\sigma}$ and $\sigma(t)$ comparisons. Report variance-reduction factors from standard errors, not from a single price difference.
 6. **Notebook write-up.** Move the tested functions into the Colab sections: model, benchmark, simulation, estimators, experiments, validation.
 
 ## References
