@@ -100,12 +100,13 @@ monte-carlo-control-variates/
 ├── .gitignore
 ├── notebooks/
 │   └── Group_20.ipynb
-├── src/                # local modules, not written yet
-├── tests/              # unittest modules, not written yet
+├── src/                # reusable helper functions
+├── tests/              # lightweight unittest checks
+├── notes/              # class-aligned derivations/notes
 └── figures/            # plots live in the notebook
 ```
 
-The notebook is the computational deliverable. It runs in Google Colab with NumPy, SciPy, and Matplotlib only, without installing this folder as a package. `src/` and `tests/` are still empty.
+The notebook is the computational deliverable. It runs in Google Colab with NumPy, SciPy, and Matplotlib only, without installing this folder as a package. `src/` and `tests/` now contain minimal reusable helpers and sanity checks.
 
 ## Installation
 
@@ -131,7 +132,7 @@ Open `notebooks/Group_20.ipynb` and run it from the top. The first code cells se
 | Control-variate estimator | In the notebook. $\hat{b}$ from the same sample |
 | Path, $\widetilde{\sigma}$, and $\sigma(t)$ experiments | Run in the notebook. Plots are stored in the file |
 | Separate figures exported to `figures/` | Not done |
-| `src/` and `tests/` | Not written |
+| `src/` and `tests/` | Basic helpers and sanity tests added |
 
 ## References
 
